@@ -31,6 +31,7 @@ type htmlData struct {
 const htmlTemplate = `<!DOCTYPE html>
 <html>
 <head>
+        <meta charset="utf-8">
         <title>{{.Title}}</title>
         <meta name="author" content="{{.Author}}">
        <style>
