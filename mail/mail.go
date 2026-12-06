@@ -15,64 +15,12 @@ import (
 )
 
 func SendEmailWithAttachment(smtpServer, from, password, to, subject, htmlFilePath string, port int) error {
-	attachmentFile, err := os.Open(htmlFilePath)
-	if err != nil {
-		return err
-	}
-	defer attachmentFile.Close()
-
-	// Create a buffer to store the email body
-	body := &bytes.Buffer{}
-	writer := multipart.NewWriter(body)
-
-	// header part
-	header := make(map[string]string)
-	header["From"] = from
-	header["To"] = to
-	header["Subject"] = subject
-	header["MIME-Version"] = "1.0"
-	header["Content-Type"] = fmt.Sprintf("multipart/mixed; boundary=%s", writer.Boundary())
-
-	message := ""
-	for k, v := range header {
-		message += fmt.Sprintf("%s: %s\r\n", k, v)
-	}
-	message += "\r\n"
-
-	// Create the body part
-	bodyPart, err := writer.CreatePart(textproto.MIMEHeader{"Content-Type": {"text/plain; charset=UTF-8"}})
-	if err != nil {
-		return err
-	}
-	if _, err := bodyPart.Write([]byte("here's an article for you")); err != nil {
-		return err
-	}
-
-	// Create the attachment part
-	// Encode the file name to handle most characters.
-	htmlFileName := filepath.Base(htmlFilePath)
-	encodedHTMLFileName := mime.QEncoding.Encode("utf-8", htmlFileName)
-	attachmentPartHeader := textproto.MIMEHeader{
-		"Content-Type": {"application/octet-stream"},
-		"Content-Disposition": {
-			"attachment; filename=\"" + htmlFileName + "\"; filename*=UTF-8''" + encodedHTMLFileName,
-		},
-	}
-	attachmentPart, err := writer.CreatePart(attachmentPartHeader)
-	if err != nil {
-		return err
-	}
 	htmlContentBs, err := os.ReadFile(htmlFilePath)
 	if err != nil {
 		return err
 	}
-	htmlContentAscii := escapeNonASCII(string(htmlContentBs))
-	if _, err := attachmentPart.Write([]byte(htmlContentAscii)); err != nil {
-		return err
-	}
-
-	// Close the writer
-	if err := writer.Close(); err != nil {
+	message, err := BuildMessage(from, to, subject, filepath.Base(htmlFilePath), htmlContentBs)
+	if err != nil {
 		return err
 	}
 
@@ -113,11 +61,7 @@ func SendEmailWithAttachment(smtpServer, from, password, to, subject, htmlFilePa
 		return err
 	}
 
-	_, err = w.Write([]byte(message))
-	if err != nil {
-		return err
-	}
-	_, err = w.Write(body.Bytes())
+	_, err = w.Write(message)
 	if err != nil {
 		return err
 	}
@@ -130,6 +74,66 @@ func SendEmailWithAttachment(smtpServer, from, password, to, subject, htmlFilePa
 	c.Quit()
 
 	return nil
+}
+
+// BuildMessage assembles the RFC 5322 message sent to Kindle: a short text
+// body plus the article attached as an HTML file. Non-ASCII characters in the
+// attachment are escaped as HTML entities, which Kindle's converter handles
+// more reliably than raw UTF-8. The browser extension sends the same bytes
+// through the Gmail API.
+func BuildMessage(from, to, subject, htmlFileName string, htmlContent []byte) ([]byte, error) {
+	// Create a buffer to store the email body
+	body := &bytes.Buffer{}
+	writer := multipart.NewWriter(body)
+
+	headers := [][2]string{
+		{"From", from},
+		{"To", to},
+		{"Subject", mime.QEncoding.Encode("utf-8", subject)},
+		{"MIME-Version", "1.0"},
+		{"Content-Type", fmt.Sprintf("multipart/mixed; boundary=%s", writer.Boundary())},
+	}
+	message := &bytes.Buffer{}
+	for _, h := range headers {
+		if h[1] == "" {
+			continue
+		}
+		fmt.Fprintf(message, "%s: %s\r\n", h[0], h[1])
+	}
+	message.WriteString("\r\n")
+
+	// Create the body part
+	bodyPart, err := writer.CreatePart(textproto.MIMEHeader{"Content-Type": {"text/plain; charset=UTF-8"}})
+	if err != nil {
+		return nil, err
+	}
+	if _, err := bodyPart.Write([]byte("here's an article for you")); err != nil {
+		return nil, err
+	}
+
+	// Create the attachment part
+	// Encode the file name to handle most characters.
+	encodedHTMLFileName := mime.QEncoding.Encode("utf-8", htmlFileName)
+	attachmentPartHeader := textproto.MIMEHeader{
+		"Content-Type": {"application/octet-stream"},
+		"Content-Disposition": {
+			"attachment; filename=\"" + htmlFileName + "\"; filename*=UTF-8''" + encodedHTMLFileName,
+		},
+	}
+	attachmentPart, err := writer.CreatePart(attachmentPartHeader)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := attachmentPart.Write([]byte(escapeNonASCII(string(htmlContent)))); err != nil {
+		return nil, err
+	}
+
+	// Close the writer
+	if err := writer.Close(); err != nil {
+		return nil, err
+	}
+	message.Write(body.Bytes())
+	return message.Bytes(), nil
 }
 
 func escapeNonASCII(s string) string {

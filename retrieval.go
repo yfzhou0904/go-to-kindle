@@ -11,9 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
-	"unicode/utf8"
 
-	"github.com/abadojack/whatlanggo"
 	"github.com/atotto/clipboard"
 	readability "github.com/go-shiori/go-readability"
 	"github.com/mattn/go-shellwords"
@@ -175,19 +173,8 @@ func postProcessContent(ctx context.Context, input *InputResult, excludeImages b
 	}
 
 	// language detection for better word counting
-	lang := whatlanggo.DetectLangWithOptions(article.TextContent, whatlanggo.Options{
-		Whitelist: map[whatlanggo.Lang]bool{
-			whatlanggo.Cmn: true,
-			whatlanggo.Eng: true,
-		},
-	})
-	wordCount := 0
-	if lang == whatlanggo.Cmn {
-		wordCount = utf8.RuneCountInString(article.TextContent)
-	} else {
-		wordCount = len(strings.Fields(article.TextContent))
-	}
-	if input.Kind != InputMarkdown && wordCount < 100 {
+	lang, wordCount := postprocessing.CountWords(article.TextContent)
+	if input.Kind != InputMarkdown && wordCount < postprocessing.MinArticleWords {
 		return nil, "", "", 0, 0, "", fmt.Errorf("article is too short (%d words)", wordCount)
 	}
 
@@ -197,7 +184,7 @@ func postProcessContent(ctx context.Context, input *InputResult, excludeImages b
 		return nil, "", "", 0, 0, "", fmt.Errorf("failed to write to archive file: %v", err)
 	}
 
-	return article, filename, lang.String(), wordCount, imageCount, archivePath, nil
+	return article, filename, lang, wordCount, imageCount, archivePath, nil
 }
 
 // normalizeLocalPath parses a file path string supplied by the user via drag-and-drop

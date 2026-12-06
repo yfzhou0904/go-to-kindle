@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="ui.css">
+  <script src="wasm/wasm_exec.js"></script>
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="popup">
+  <section id="loading">
+    <p class="spinner" id="loading-text">Reading this page…</p>
+  </section>
+
+  <section id="error" hidden>
+    <h2>❌ Error</h2>
+    <p id="error-text" class="error"></p>
+    <p class="subtle" id="error-url"></p>
+    <div class="actions">
+      <button id="retry">Try again</button>
+      <button id="open-settings-error" class="secondary">Settings</button>
+    </div>
+  </section>
+
+  <section id="review" hidden>
+    <h2>✏️ Edit Article Title</h2>
+    <p class="subtle" id="original-title"></p>
+    <p class="subtle" id="metadata"></p>
+    <input id="title" type="text" spellcheck="false">
+    <label class="check"><input id="include-dates" type="checkbox" checked> Add date context to article</label>
+    <p class="subtle" id="date-preview"></p>
+    <label class="check"><input id="exclude-images" type="checkbox"> Exclude images</label>
+    <p class="subtle" id="send-target"></p>
+    <div class="actions">
+      <button id="send">Send to Kindle</button>
+      <button id="open-settings" class="secondary">Settings</button>
+    </div>
+  </section>
+
+  <section id="sending" hidden>
+    <p class="spinner">📧 Sending to Kindle…</p>
+  </section>
+
+  <section id="done" hidden>
+    <h2>✅ Success!</h2>
+    <p>Going to your Kindle!</p>
+  </section>
+</body>
+</html>
