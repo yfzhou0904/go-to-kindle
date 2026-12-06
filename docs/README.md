@@ -14,6 +14,8 @@ These documents explain how to use, change, and understand go-to-kindle. The roo
 - [Delivery](delivery.md): local archives and SMTP delivery.
 - [Configuration](configuration.md): config lifecycle and runtime paths.
 - [Testing](testing.md): test organization, boundaries, and commands.
+- [Browser extension](extension.md): popup, WebAssembly core, Gmail delivery, and Web Store setup.
+- [Privacy policy](privacy.md): published through GitHub Pages for the extension.
 
 ## Writing Guidelines
 

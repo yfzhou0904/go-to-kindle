@@ -1,0 +1,73 @@
+# Browser Extension
+
+`extension/` is a Manifest V3 extension for Chromium browsers. It sends the page in the current tab to Kindle through the user's Gmail account. It shares the CLI's processing code by running the Go core as WebAssembly.
+
+## Flow
+
+```text
+Toolbar popup ── chrome.scripting ──> live DOM of the active tab (outerHTML + URL)
+      │
+      ▼
+Go core (core.wasm): readability → image embedding → word count
+      │
+      ▼
+Review: title, date context, exclude images
+      │
+      ▼
+Go core renders HTML + MIME message ──> Gmail API send ──> local history (OPFS)
+```
+
+The extension never refetches the URL. It reads the DOM the user is looking at, so logged-in, paywalled, or script-rendered pages arrive exactly as displayed. Everything after capture matches the CLI: the same extraction, image resizing, 100-word minimum, filename rules, HTML template, and attachment encoding.
+
+## Go Core Boundary
+
+`cmd/wasm/main.go` (built only for `js/wasm`) registers a global `goToKindle` object:
+
+- `process(html, url, {excludeImages})` returns a Promise with the title, word count, language, image count, and an `id`.
+- `dateContext(id, sentMillis)` previews the date line.
+- `render(id, title, includeDates, sentMillis, from, to)` returns the archive HTML and a complete RFC 5322 message built by `mail.BuildMessage`.
+- `release(id)` frees the processed article.
+
+Images are downloaded with `http.DefaultClient`, which uses the browser's `fetch` under WebAssembly. The `<all_urls>` host permission lets those requests bypass CORS. The CLI's proxy-aware transport is not used in the browser.
+
+## Modules
+
+- `popup.js`: capture, review screen, and send; it mirrors the TUI's edit screen.
+- `core.js`: loads `wasm/core.wasm` with Go's `wasm_exec.js`.
+- `gmail.js`: OAuth through `chrome.identity.launchWebAuthFlow`, which works in all Chromium browsers. It requests the `gmail.send` and `email` scopes and sends raw messages through the Gmail media-upload endpoint (35 MB limit). Implicit-flow tokens last an hour and are renewed silently with `prompt=none`.
+- `settings.js`: the Kindle address, the exclude-images default, and the history toggle, all in `chrome.storage.sync`.
+- `history.js`: sent articles stored in the Origin Private File System. The files are private to the extension and deleted on uninstall.
+- `options.html`/`options.js`: account, settings, and history.
+
+## Building
+
+```bash
+make extension-wasm   # compiles extension/wasm/core.wasm and copies wasm_exec.js
+make extension-test   # Node smoke test of the WASM core
+make extension-zip    # bin/go-to-kindle-extension.zip for the Web Store
+```
+
+`extension/wasm/` is generated and ignored by git. To load the extension during development, open `chrome://extensions`, enable Developer mode, and choose **Load unpacked** on `extension/`.
+
+## Google OAuth Setup
+
+1. In Google Cloud Console, enable the Gmail API and configure the OAuth consent screen with the scopes `gmail.send` and `email`.
+2. Create an OAuth client of type **Web application**. Add the redirect URI shown under **Developer info** on the settings page (`https://<extension-id>.chromiumapp.org/`).
+3. Put the client ID in `extension/config.js`.
+
+The extension ID must stay stable for the redirect URI to keep working. Unpacked builds get a path-derived ID unless the manifest has a `key`. The Web Store assigns a permanent ID on first upload, so register that ID's redirect URI as well.
+
+## Web Store Checklist
+
+- `gmail.send` is a sensitive scope. Until Google verifies the app, at most 100 test users (added in the consent screen) can sign in.
+- Verification requires a public privacy policy. It is published from [privacy.md](privacy.md) through GitHub Pages, together with a homepage and a demo video of the OAuth flow.
+- The store listing must justify `<all_urls>` (image downloads), `scripting`/`activeTab` (reading the current page), and `identity` (Gmail sign-in).
+
+## Limits
+
+- Chrome blocks script access to `chrome://` pages, the Web Store, and other extensions' pages.
+- The popup closes when it loses focus. Clicking elsewhere during sending can interrupt it.
+- Image requests go without the page's cookies, so images that require a login may be skipped.
+- `core.wasm` is about 22 MB uncompressed (about 5 MB compressed).
+
+Related: [Processing](processing.md), [Delivery](delivery.md), [Architecture](architecture.md).

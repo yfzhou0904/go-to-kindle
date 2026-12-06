@@ -18,6 +18,12 @@ go test ./postprocessing
 go test ./... -run TestEnterSubmitsURLFromOptionRows
 ```
 
+Rebuild and smoke-test the extension's WebAssembly core under Node (requires Node 20+):
+
+```bash
+make extension-test
+```
+
 Build the application after changes that affect package integration:
 
 ```bash

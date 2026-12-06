@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -72,14 +73,22 @@ func (r *localFileRepository) saveArticle(article *readability.Article, path str
 	}
 	defer file.Close()
 
-	t := template.Must(template.New("html").Parse(htmlTemplate))
+	return RenderArticle(file, article, dateContext)
+}
+
+var articleTemplate = template.Must(template.New("html").Parse(htmlTemplate))
+
+// RenderArticle writes the final self-contained Kindle HTML document. An empty
+// dateContext omits the date line. It is shared by the CLI archive and the
+// browser extension, so both produce identical documents.
+func RenderArticle(w io.Writer, article *readability.Article, dateContext string) error {
 	data := htmlData{
 		Title:       article.Title,
 		Author:      article.Byline,
 		Content:     article.Content,
 		DateContext: dateContext,
 	}
-	return t.Execute(file, data)
+	return articleTemplate.Execute(w, data)
 }
 
 // FormatDateContext returns the date line shown in the review screen and final article.

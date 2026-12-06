@@ -10,6 +10,6 @@ Archive HTML includes the article title and Kindle-oriented styling around the p
 
 ## Email
 
-`mail.SendEmailWithAttachment` builds a MIME email with the HTML file attached, encodes the attachment content and filename for non-ASCII text, opens an implicit TLS connection, authenticates with SMTP PLAIN, and sends to the configured Kindle address. SMTP failures are returned to the TUI and do not remove the local archive.
+`mail.BuildMessage` builds a MIME email with the HTML file attached and encodes the subject, attachment content, and filename for non-ASCII text. The [browser extension](extension.md) sends these same bytes through the Gmail API. `mail.SendEmailWithAttachment` opens an implicit TLS connection, authenticates with SMTP PLAIN, and sends to the configured Kindle address. SMTP failures are returned to the TUI and do not remove the local archive.
 
 Configuration values are documented in [configuration.md](configuration.md). Content construction is documented in [processing.md](processing.md).

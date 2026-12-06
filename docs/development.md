@@ -11,6 +11,8 @@ Read the [architecture overview](architecture.md) before changing the project, t
 - `internal/webarchive/` decodes Safari webarchives and their resources.
 - `internal/repositories/` writes processed articles to the local archive.
 - `mail/` sends archived HTML as an email attachment.
+- `cmd/wasm/` exposes the processing core to JavaScript as WebAssembly.
+- `extension/` contains the Chromium extension (plain ES modules, no bundler).
 - `testdata/` contains stable fixtures shared by tests.
 
 ## Workflow
@@ -20,7 +22,10 @@ Build and test through the repository's Make targets:
 ```bash
 make build
 make test
+make extension-test   # rebuilds the WASM core and runs its Node smoke test
 ```
+
+Code compiled into `cmd/wasm` must not touch the filesystem, sockets, or the user's home directory at runtime. Keep such operations in the CLI callers.
 
 During iteration, run the smallest relevant package or test first. Before submitting a Go change, run the full suite and format changed Go files with `gofmt`.
 
