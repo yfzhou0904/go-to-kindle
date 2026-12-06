@@ -1,0 +1,20 @@
+:root { color-scheme: light dark; --accent: #2b6cb0; --subtle: #888; --error: #c53030; }
+body { font: 14px/1.45 system-ui, sans-serif; margin: 0; }
+body.popup { width: 380px; padding: 14px 16px; }
+body.options { max-width: 640px; margin: 24px auto; padding: 0 16px; }
+h1 { font-size: 22px; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+.options section { margin-bottom: 28px; }
+.subtle { color: var(--subtle); font-size: 12px; margin: 4px 0; overflow-wrap: anywhere; }
+.error { color: var(--error); overflow-wrap: anywhere; }
+input[type="text"], input[type="email"] { width: 100%; box-sizing: border-box; padding: 6px 8px; margin: 8px 0; font: inherit; }
+label { display: block; }
+label.check { margin: 8px 0 2px; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: white; cursor: pointer; }
+button.secondary { background: transparent; color: var(--accent); }
+button.small { padding: 2px 8px; font-size: 12px; }
+button:disabled { opacity: 0.5; cursor: default; }
+#history { padding-left: 18px; }
+#history li { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin: 4px 0; }
+.spinner::before { content: "⏳ "; }

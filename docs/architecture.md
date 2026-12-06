@@ -40,4 +40,8 @@ The Bubble Tea model in `tui.go` owns this lifecycle. Slow operations run as com
 
 `InputResult` is the contract between input retrieval and processing. Image sources are abstracted behind `postprocessing.ImageResolver`, allowing normal web content and webarchive resources to share the same processing pipeline. The final artifact is a `readability.Article`; storage and delivery do not need to know which input produced it.
 
+## Browser Extension
+
+The [browser extension](extension.md) is a second front end over the same core. `cmd/wasm` compiles `postprocessing/`, the HTML renderer in `internal/repositories/`, and `mail.BuildMessage` to WebAssembly. The extension supplies the live DOM of the current tab in place of the retrieval stage and sends through the Gmail API instead of SMTP. Shared rules such as word counting (`postprocessing.CountWords`) and document rendering (`repositories.RenderArticle`) live in these packages so both front ends stay identical.
+
 See the [documentation index](README.md) for each module's detailed behavior.

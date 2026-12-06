@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Go to Kindle — Settings</title>
+  <link rel="stylesheet" href="ui.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body class="options">
+  <h1>📚 Go to Kindle</h1>
+
+  <section>
+    <h2>Gmail account</h2>
+    <p id="account-status" class="subtle">Checking…</p>
+    <div class="actions">
+      <button id="sign-in">Sign in with Google</button>
+      <button id="sign-out" class="secondary" hidden>Sign out</button>
+    </div>
+    <p class="subtle">Articles are sent from this account. Add it to your
+      <a href="https://www.amazon.com/hz/mycd/preferences/myx#/home/settings/payment" target="_blank">Approved Personal Document E-mail List</a>
+      on Amazon.</p>
+  </section>
+
+  <section>
+    <h2>Kindle</h2>
+    <label>Send-to-Kindle address
+      <input id="kindle-email" type="email" placeholder="you@kindle.com">
+    </label>
+    <p id="kindle-error" class="error" hidden>Use your @kindle.com address.</p>
+    <label class="check"><input id="exclude-images" type="checkbox"> Exclude images by default</label>
+    <label class="check"><input id="keep-history" type="checkbox"> Keep a copy of sent articles in this browser</label>
+    <p id="saved" class="subtle" hidden>Saved.</p>
+  </section>
+
+  <section>
+    <h2>History</h2>
+    <ul id="history"></ul>
+    <p id="history-empty" class="subtle">Nothing sent yet.</p>
+  </section>
+
+  <section>
+    <details>
+      <summary class="subtle">Developer info</summary>
+      <p class="subtle">OAuth redirect URI: <code id="redirect-uri"></code></p>
+    </details>
+  </section>
+</body>
+</html>
