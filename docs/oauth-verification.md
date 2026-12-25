@@ -2,7 +2,7 @@
 
 ## Scope justification for Google Auth Platform
 
-Go to Kindle lets users send a web article to their own Kindle for offline reading. The extension prepares an HTML attachment locally. When the user clicks Send to Kindle, it calls Gmail API users.messages.send once to send the attachment from the connected Gmail account to the configured Kindle email address. The gmail.send scope is the narrowest permission that supports this operation. An email address alone cannot authorize sending. The extension does not read mail, manage drafts, or modify existing messages. It uses the email scope to display the connected address, help users approve that sender on Amazon, and verify that the sending account matches the one shown during review.
+Go to Kindle lets users send a web article to their own Kindle for offline reading. The extension prepares an HTML attachment locally. When the user clicks Send to Kindle, it calls Gmail API users.messages.send once to send the attachment from the connected Gmail account to the configured Kindle email address. The gmail.send scope is the narrowest permission that supports this operation. An email address alone cannot authorize sending. The extension does not read mail, manage drafts, or modify existing messages. It uses the email scope to display the connected address, help users approve that sender on Amazon, and verify that the sending account matches the account connected when the user reviewed the article.
 
 ## Prepare the recording
 
