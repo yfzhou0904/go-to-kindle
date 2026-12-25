@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go to Kindle — Settings</title>
+  <link rel="stylesheet" href="ui.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body class="options">
+  <header><img src="icons/icon48.png" alt="">Go to Kindle <span id="saved" role="status" hidden>Saved</span></header>
+  <h1>Set up delivery</h1>
+  <ol>
+    <li>
+      <h2>Connect Gmail</h2>
+      <p>Gmail sends your articles. Go to Kindle can’t read your inbox.</p>
+      <p id="account-status" role="status">Checking account…</p>
+      <button id="sign-in" hidden>Sign in with Google</button>
+      <button id="sign-out" class="link" hidden>Sign out</button>
+    </li>
+    <li>
+      <label for="kindle-email">Your Kindle email address</label>
+      <input id="kindle-email" type="email" placeholder="reader@kindle.com" aria-describedby="kindle-error">
+      <p id="kindle-error" class="error" role="alert" hidden>Enter an address ending in @kindle.com. This change hasn’t been saved.</p>
+      <p>Find it under <strong>Personal Document Settings</strong> in
+        <a href="https://www.amazon.com/hz/mycd/preferences/myx#/home/settings/payment" target="_blank">Amazon preferences</a>.</p>
+    </li>
+    <li>
+      <h2>Approve your sender on Amazon</h2>
+      <p>Add <strong id="sender">your Gmail address</strong> to the Approved Personal Document E-mail List in
+        <a href="https://www.amazon.com/hz/mycd/preferences/myx#/home/settings/payment" target="_blank">Amazon preferences</a>.</p>
+    </li>
+  </ol>
+  <section>
+    <h2>Preferences</h2>
+    <label class="check"><input id="include-images" type="checkbox"> Include images by default</label>
+    <label class="check"><input id="keep-history" type="checkbox"> Save sent articles in this browser</label>
+  </section>
+  <details>
+    <summary>Sent articles</summary>
+    <ul id="history"></ul>
+    <p id="history-empty">No articles saved yet.</p>
+  </details>
+  <details>
+    <summary>Developer info</summary>
+    <p>OAuth redirect URI: <code id="redirect-uri"></code></p>
+  </details>
+</body>
+</html>
