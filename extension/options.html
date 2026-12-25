@@ -1,48 +1,49 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Go to Kindle — Settings</title>
   <link rel="stylesheet" href="ui.css">
   <script type="module" src="options.js"></script>
 </head>
 <body class="options">
-  <h1>📚 Go to Kindle</h1>
-
+  <header><img src="icons/icon48.png" alt="">Go to Kindle <span id="saved" role="status" hidden>Saved</span></header>
+  <h1>Set up delivery</h1>
+  <ol>
+    <li>
+      <h2>Connect Gmail</h2>
+      <p>Gmail sends your articles. Go to Kindle can’t read your inbox.</p>
+      <p id="account-status" role="status">Checking account…</p>
+      <button id="sign-in" hidden>Sign in with Google</button>
+      <button id="sign-out" class="link" hidden>Sign out</button>
+    </li>
+    <li>
+      <label for="kindle-email">Your Kindle email address</label>
+      <input id="kindle-email" type="email" placeholder="reader@kindle.com" aria-describedby="kindle-error">
+      <p id="kindle-error" class="error" role="alert" hidden>Enter an address ending in @kindle.com. This change hasn’t been saved.</p>
+      <p>Find it under <strong>Personal Document Settings</strong> in
+        <a href="https://www.amazon.com/hz/mycd/preferences/myx#/home/settings/payment" target="_blank">Amazon preferences</a>.</p>
+    </li>
+    <li>
+      <h2>Approve your sender on Amazon</h2>
+      <p>Add <strong id="sender">your Gmail address</strong> to the Approved Personal Document E-mail List in
+        <a href="https://www.amazon.com/hz/mycd/preferences/myx#/home/settings/payment" target="_blank">Amazon preferences</a>.</p>
+    </li>
+  </ol>
   <section>
-    <h2>Gmail account</h2>
-    <p id="account-status" class="subtle">Checking…</p>
-    <div class="actions">
-      <button id="sign-in">Sign in with Google</button>
-      <button id="sign-out" class="secondary" hidden>Sign out</button>
-    </div>
-    <p class="subtle">Articles are sent from this account. Add it to your
-      <a href="https://www.amazon.com/hz/mycd/preferences/myx#/home/settings/payment" target="_blank">Approved Personal Document E-mail List</a>
-      on Amazon.</p>
+    <h2>Preferences</h2>
+    <label class="check"><input id="include-images" type="checkbox"> Include images by default</label>
+    <label class="check"><input id="keep-history" type="checkbox"> Save sent articles in this browser</label>
   </section>
-
-  <section>
-    <h2>Kindle</h2>
-    <label>Send-to-Kindle address
-      <input id="kindle-email" type="email" placeholder="you@kindle.com">
-    </label>
-    <p id="kindle-error" class="error" hidden>Use your @kindle.com address.</p>
-    <label class="check"><input id="exclude-images" type="checkbox"> Exclude images by default</label>
-    <label class="check"><input id="keep-history" type="checkbox"> Keep a copy of sent articles in this browser</label>
-    <p id="saved" class="subtle" hidden>Saved.</p>
-  </section>
-
-  <section>
-    <h2>History</h2>
+  <details>
+    <summary>Sent articles</summary>
     <ul id="history"></ul>
-    <p id="history-empty" class="subtle">Nothing sent yet.</p>
-  </section>
-
-  <section>
-    <details>
-      <summary class="subtle">Developer info</summary>
-      <p class="subtle">OAuth redirect URI: <code id="redirect-uri"></code></p>
-    </details>
-  </section>
+    <p id="history-empty">No articles saved yet.</p>
+  </details>
+  <details>
+    <summary>Developer info</summary>
+    <p>OAuth redirect URI: <code id="redirect-uri"></code></p>
+  </details>
 </body>
 </html>

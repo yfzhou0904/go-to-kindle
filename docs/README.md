@@ -15,7 +15,7 @@ These documents explain how to use, change, and understand go-to-kindle. The roo
 - [Configuration](configuration.md): config lifecycle and runtime paths.
 - [Testing](testing.md): test organization, boundaries, and commands.
 - [Browser extension](extension.md): popup, WebAssembly core, Gmail delivery, and Web Store setup.
-- [Privacy policy](privacy.md): published through GitHub Pages for the extension.
+- [Privacy policy](../site/privacy/index.html): extension privacy policy source.
 
 ## Writing Guidelines
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="ui.css">
@@ -7,42 +7,33 @@
   <script type="module" src="popup.js"></script>
 </head>
 <body class="popup">
-  <section id="loading">
-    <p class="spinner" id="loading-text">Reading this page…</p>
+  <header><img src="icons/icon48.png" alt="">Go to Kindle
+    <button id="open-settings" class="link">Settings</button>
+  </header>
+  <section id="loading" aria-live="polite"><p id="loading-text">Reading this page…</p></section>
+  <section id="empty" hidden>
+    <h2>Find an article to read later</h2>
+    <p>Open an article in your browser, then click Go to Kindle to send it to your reader.</p>
   </section>
-
   <section id="error" hidden>
-    <h2>❌ Error</h2>
-    <p id="error-text" class="error"></p>
-    <p class="subtle" id="error-url"></p>
-    <div class="actions">
-      <button id="retry">Try again</button>
-      <button id="open-settings-error" class="secondary">Settings</button>
-    </div>
+    <h2 id="error-heading"></h2>
+    <p id="error-text"></p>
+    <button id="retry">Try again</button>
   </section>
-
   <section id="review" hidden>
-    <h2>✏️ Edit Article Title</h2>
-    <p class="subtle" id="original-title"></p>
-    <p class="subtle" id="metadata"></p>
+    <label for="title">Article title</label>
     <input id="title" type="text" spellcheck="false">
-    <label class="check"><input id="include-dates" type="checkbox" checked> Add date context to article</label>
+    <p class="subtle" id="metadata"></p>
+    <label class="check"><input id="include-images" type="checkbox"> Include images</label>
+    <label class="check"><input id="include-dates" type="checkbox" checked> Include dates</label>
     <p class="subtle" id="date-preview"></p>
-    <label class="check"><input id="exclude-images" type="checkbox"> Exclude images</label>
-    <p class="subtle" id="send-target"></p>
-    <div class="actions">
+    <footer>
+      <p id="send-target"></p>
       <button id="send">Send to Kindle</button>
-      <button id="open-settings" class="secondary">Settings</button>
-    </div>
+      <button id="setup" hidden>Finish setup</button>
+    </footer>
   </section>
-
-  <section id="sending" hidden>
-    <p class="spinner">📧 Sending to Kindle…</p>
-  </section>
-
-  <section id="done" hidden>
-    <h2>✅ Success!</h2>
-    <p>Going to your Kindle!</p>
-  </section>
+  <section id="sending" hidden><p>Sending through Gmail…</p></section>
+  <section id="done" hidden><h2>Sent!</h2><p>Your article should arrive shortly.</p></section>
 </body>
 </html>

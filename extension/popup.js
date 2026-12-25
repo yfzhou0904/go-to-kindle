@@ -14,8 +14,12 @@ function show(section) {
 }
 
 function fail(err) {
-  $("error-text").textContent = err?.message ?? String(err);
-  $("error-url").textContent = page?.url ? `Original URL: ${page.url}` : "";
+  const message = err?.message ?? String(err);
+  const short = message.startsWith("article is too short");
+  $("error-heading").textContent = short ? "Try a longer article"
+    : !$("sending").hidden ? "Check your delivery" : "Couldn’t prepare this article";
+  $("error-text").textContent = short ? "Choose an article with at least 100 words." : message;
+  $("retry").hidden = short;
   show("error");
 }
 
@@ -24,7 +28,7 @@ function fail(err) {
 async function capturePage() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id || !/^https?:/.test(tab.url ?? "")) {
-    throw new Error("Only regular web pages (http/https) can be sent.");
+    return null;
   }
   try {
     const [{ result }] = await chrome.scripting.executeScript({
@@ -33,13 +37,16 @@ async function capturePage() {
     });
     return result;
   } catch (err) {
-    throw new Error(`Chrome doesn't allow reading this page (${err.message}).`);
+    // Chrome also restricts some HTTPS pages, including the Web Store.
+    if (/cannot access|extensions gallery|chrome web store/i.test(err.message)) return null;
+    throw err;
   }
 }
 
 async function processPage() {
+  if (!page) return show("empty");
   show("loading");
-  $("loading-text").textContent = settings.excludeImages ? "Extracting article…" : "Extracting article and images…";
+  $("loading-text").textContent = settings.excludeImages ? "Preparing article…" : "Preparing article and images…";
   const core = await loadCore();
   if (article) core.release(article.id);
   article = null;
@@ -48,24 +55,22 @@ async function processPage() {
 }
 
 async function showReview(core) {
-  $("original-title").textContent = `Original: ${article.title}`;
-  const parts = [`Language: ${article.language}`, `Words: ${article.wordCount}`];
-  if (!settings.excludeImages && article.imageCount > 0) parts.push(`Images: ${article.imageCount}`);
-  $("metadata").textContent = parts.join(" • ");
+  const minutes = Math.ceil(article.wordCount / 225);
+  $("metadata").textContent = `${article.wordCount.toLocaleString()} words · ${minutes} min read`;
   if (!titleEdited) $("title").value = article.title;
-  $("exclude-images").checked = settings.excludeImages;
+  $("include-images").checked = !settings.excludeImages;
   updateDatePreview(core);
 
   from = await accountEmail();
   const kindle = settings.kindleEmail;
   const ready = from && isKindleAddress(kindle);
   $("send-target").textContent = ready
-    ? `From ${from} to ${kindle}`
-    : "Set up Gmail and your Kindle address in Settings before sending.";
-  $("send").disabled = !ready;
+    ? `To ${kindle}`
+    : "Connect Gmail and enter your Kindle email address to send this article.";
+  $("send").hidden = $("send").disabled = !ready;
+  $("setup").hidden = !!ready;
   show("review");
-  $("title").focus();
-  $("title").select();
+
 }
 
 function updateDatePreview(core) {
@@ -104,8 +109,8 @@ $("title").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !$("send").disabled) guard(send)();
 });
 $("include-dates").addEventListener("change", guard(async () => updateDatePreview(await loadCore())));
-$("exclude-images").addEventListener("change", guard(async (e) => {
-  settings.excludeImages = e.target.checked;
+$("include-images").addEventListener("change", guard(async (e) => {
+  settings.excludeImages = !e.target.checked;
   await saveSettings({ excludeImages: settings.excludeImages });
   await processPage();
 }));
@@ -114,7 +119,7 @@ $("retry").addEventListener("click", guard(async () => {
   await processPage();
 }));
 $("open-settings").addEventListener("click", openSettings);
-$("open-settings-error").addEventListener("click", openSettings);
+$("setup").addEventListener("click", openSettings);
 
 guard(async () => {
   settings = await getSettings();

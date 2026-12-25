@@ -2,6 +2,10 @@
 
 `extension/` is a Manifest V3 extension for Chromium browsers. It sends the page in the current tab to Kindle through the user's Gmail account. It shares the CLI's processing code by running the Go core as WebAssembly.
 
+## First use
+
+Open [Settings](assets/extension-settings.png), connect Gmail, and enter your Kindle email address. Add the connected Gmail address to Amazon’s Approved Personal Document E-mail List. Open an article of at least 100 words and click the extension. [Review the article](assets/extension-popup.png), then choose **Send to Kindle**. Reading time is estimated at 225 words per minute.
+
 ## Flow
 
 ```text
@@ -11,7 +15,7 @@ Toolbar popup ── chrome.scripting ──> live DOM of the active tab (outerH
 Go core (core.wasm): readability → image embedding → word count
       │
       ▼
-Review: title, date context, exclude images
+Review: title, include dates, include images
       │
       ▼
 Go core renders HTML + MIME message ──> Gmail API send ──> local history (OPFS)
@@ -36,7 +40,7 @@ Images are downloaded with `http.DefaultClient`, which uses the browser's `fetch
 - `background.js` handles Gmail upload and optional history even after the popup closes. The toolbar badge shows `…` while sending, `✓` when Gmail accepts the message, or `!` for a delivery or history error. Hover over the icon for details.
 - `core.js`: loads `wasm/core.wasm` with Go's `wasm_exec.js`.
 - `gmail.js`: OAuth through `chrome.identity.launchWebAuthFlow`, which works in all Chromium browsers. It requests the `gmail.send` and `email` scopes and sends raw messages through the Gmail media-upload endpoint (35 MB limit). Implicit-flow tokens last an hour and are renewed silently with `prompt=none`.
-- `settings.js`: the Kindle address, the exclude-images default, and the history toggle, all in `chrome.storage.sync`.
+- `settings.js`: the Kindle address, the image preference, and the history toggle, all in `chrome.storage.sync`.
 - `history.js`: sent articles stored in the Origin Private File System. The files are private to the extension and deleted on uninstall.
 - `options.html`/`options.js`: account, settings, and history.
 
@@ -63,7 +67,7 @@ The extension ID must stay stable for the redirect URI to keep working. Unpacked
 ## Web Store Checklist
 
 - `gmail.send` is a sensitive scope. Until Google verifies the app, at most 100 test users (added in the consent screen) can sign in.
-- Verification requires a public privacy policy. It is published from [privacy.md](privacy.md) through GitHub Pages, together with a homepage and a demo video of the OAuth flow.
+- Serve [site/](../site/) as a static root at `https://go-to-kindle.yfzhou.fyi/`. Check that it serves the homepage and `/privacy/` without redirecting to the blog before using these URLs in Google Auth Platform. Use `site/logo.png` for branding. Record the OAuth flow for verification.
 - The store listing must justify `<all_urls>` (image downloads), `scripting`/`activeTab` (reading the current page), and `identity` (Gmail sign-in).
 
 ## Limits

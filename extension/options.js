@@ -6,7 +6,8 @@ const $ = (id) => document.getElementById(id);
 
 async function renderAccount() {
   const email = await accountEmail();
-  $("account-status").textContent = email ? `Signed in as ${email}` : "Not signed in.";
+  $("account-status").textContent = email ? `Signed in as ${email}` : "";
+  $("sender").textContent = email || "your Gmail address";
   $("sign-in").hidden = !!email;
   $("sign-out").hidden = !email;
 }
@@ -33,7 +34,7 @@ async function renderHistory() {
     });
     const del = document.createElement("button");
     del.textContent = "Delete";
-    del.className = "secondary small";
+    del.className = "link";
     del.addEventListener("click", async () => {
       await deleteFromHistory(name);
       await renderHistory();
@@ -46,7 +47,7 @@ async function renderHistory() {
 async function init() {
   const settings = await getSettings();
   $("kindle-email").value = settings.kindleEmail;
-  $("exclude-images").checked = settings.excludeImages;
+  $("include-images").checked = !settings.excludeImages;
   $("keep-history").checked = settings.keepHistory;
   $("redirect-uri").textContent = redirectURL();
 
@@ -54,13 +55,13 @@ async function init() {
     const value = e.target.value.trim();
     const valid = isKindleAddress(value);
     $("kindle-error").hidden = valid || value === "";
-    if (valid) {
+    if (valid || value === "") {
       await saveSettings({ kindleEmail: value });
       flashSaved();
     }
   });
-  $("exclude-images").addEventListener("change", async (e) => {
-    await saveSettings({ excludeImages: e.target.checked });
+  $("include-images").addEventListener("change", async (e) => {
+    await saveSettings({ excludeImages: !e.target.checked });
     flashSaved();
   });
   $("keep-history").addEventListener("change", async (e) => {

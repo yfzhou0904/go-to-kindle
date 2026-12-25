@@ -15,8 +15,21 @@ test("review preserves edits and delivery survives popup closure", {
   });
   t.after(() => context.close());
   const worker = context.serviceWorkers()[0] ?? await context.waitForEvent("serviceworker");
+  const popup = context.pages()[0];
+  const options = await context.newPage();
+  await options.goto(new URL("options.html", worker.url()).href);
+  await options.waitForSelector("#sign-in");
+  await popup.goto(new URL("popup.html", worker.url()).href);
+  await popup.waitForSelector("#empty");
+  assert.equal(await popup.isVisible("#error"), false);
+  for (const email of ["first@kindle.com", "", "reader@kindle.com"]) {
+    await options.fill("#kindle-email", email);
+    await options.press("#kindle-email", "Tab");
+    await options.waitForFunction(async expected =>
+      (await chrome.storage.sync.get("kindleEmail")).kindleEmail === expected, email);
+  }
+  await options.close();
   await worker.evaluate(async () => {
-    await chrome.storage.sync.set({ kindleEmail: "reader@kindle.com" });
     await chrome.storage.local.set({
       gmailToken: { email: "reader@gmail.com", accessToken: "fake", expiresAt: Date.now() + 60000 },
     });
@@ -28,7 +41,6 @@ test("review preserves edits and delivery survives popup closure", {
   });
 
   // Keep the article active while loading the actual popup document in a background tab.
-  const popup = context.pages()[0];
   const article = await context.newPage();
   const paragraph = "A beautiful morning in the park, with birds flying overhead. ".repeat(22);
   await article.route("http://localhost/**", route => route.fulfill({
@@ -39,10 +51,10 @@ test("review preserves edits and delivery survives popup closure", {
   await article.goto("http://localhost/article");
   await popup.goto(new URL("popup.html", worker.url()).href);
   await popup.waitForSelector("#review");
-  assert.match(await popup.innerText("#metadata"), /Words: 220\b/);
+  assert.match(await popup.innerText("#metadata"), /220 words/);
   assert.equal(await article.locator(".inactive").count(), 1);
   await popup.fill("#title", "Edited title");
-  await popup.check("#exclude-images");
+  await popup.uncheck("#include-images");
   await popup.waitForSelector("#review");
   assert.equal(await popup.inputValue("#title"), "Edited title");
   await popup.click("#send");
