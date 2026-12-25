@@ -73,6 +73,8 @@ const snapshotHTML = `(() => {
 	while (pending.length) {
 		const [live, copy] = pending.pop();
 		if (!live || !copy) continue;
+		// Readability extracts article metadata from non-rendering JSON-LD scripts.
+		if (live.matches('script[type="application/ld+json"]')) continue;
 		if (getComputedStyle(live).display === "none") {
 			copy.remove();
 			continue;
