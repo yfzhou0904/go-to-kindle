@@ -78,8 +78,9 @@ async function validToken() {
 
 // Sends a complete RFC 5322 message (built by the Go core). The media upload
 // endpoint accepts messages up to 35 MB, which covers image-heavy articles.
-export async function sendRawMessage(message) {
+export async function sendRawMessage(message, from) {
   const account = await validToken();
+  if (account.email !== from) throw new Error("Google account changed. Reopen the article before sending.");
   const resp = await fetch(
     "https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media",
     {

@@ -17,7 +17,7 @@ Review: title, date context, exclude images
 Go core renders HTML + MIME message ──> Gmail API send ──> local history (OPFS)
 ```
 
-The extension never refetches the URL. It reads the DOM the user is looking at, so logged-in, paywalled, or script-rendered pages arrive exactly as displayed. Everything after capture matches the CLI: the same extraction, image resizing, 100-word minimum, filename rules, HTML template, and attachment encoding.
+The extension reads the live DOM without refetching the URL. It shares `retrieval/snapshot.js` with the CLI browser mode to remove hidden translations and other `display: none` subtrees from a clone. Everything after capture matches the CLI: the same extraction, image resizing, 100-word minimum, filename rules, HTML template, and attachment encoding.
 
 ## Go Core Boundary
 
@@ -32,7 +32,8 @@ Images are downloaded with `http.DefaultClient`, which uses the browser's `fetch
 
 ## Modules
 
-- `popup.js`: capture, review screen, and send; it mirrors the TUI's edit screen.
+- `popup.js` captures the page, preserves title edits across image changes, and passes the rendered message to the worker.
+- `background.js` handles Gmail upload and optional history even after the popup closes. The toolbar badge shows `…` while sending, `✓` when Gmail accepts the message, or `!` for a delivery or history error. Hover over the icon for details.
 - `core.js`: loads `wasm/core.wasm` with Go's `wasm_exec.js`.
 - `gmail.js`: OAuth through `chrome.identity.launchWebAuthFlow`, which works in all Chromium browsers. It requests the `gmail.send` and `email` scopes and sends raw messages through the Gmail media-upload endpoint (35 MB limit). Implicit-flow tokens last an hour and are renewed silently with `prompt=none`.
 - `settings.js`: the Kindle address, the exclude-images default, and the history toggle, all in `chrome.storage.sync`.
@@ -42,12 +43,14 @@ Images are downloaded with `http.DefaultClient`, which uses the browser's `fetch
 ## Building
 
 ```bash
-make extension-wasm   # compiles extension/wasm/core.wasm and copies wasm_exec.js
+make extension-wasm   # compiles extension/wasm/core.wasm and copies wasm_exec.js and snapshot.js
 make extension-test   # Node smoke test of the WASM core
 make extension-zip    # bin/go-to-kindle-extension.zip for the Web Store
 ```
 
 `extension/wasm/` is generated and ignored by git. To load the extension during development, open `chrome://extensions`, enable Developer mode, and choose **Load unpacked** on `extension/`.
+
+For the optional browser regression test, install `playwright-core` locally and set `TEST_EXTENSION_CHROME` to a Chromium executable that supports loading unpacked extensions before running `make extension-test`. The test uses a temporary profile and simulates Gmail without sending mail.
 
 ## Google OAuth Setup
 
@@ -66,7 +69,7 @@ The extension ID must stay stable for the redirect URI to keep working. Unpacked
 ## Limits
 
 - Chrome blocks script access to `chrome://` pages, the Web Store, and other extensions' pages.
-- The popup closes when it loses focus. Clicking elsewhere during sending can interrupt it.
+- Keep the browser running during delivery. Chrome can stop a worker during a slow upload. If the result is unclear, check Gmail Sent before retrying.
 - Image requests go without the page's cookies, so images that require a login may be skipped.
 - `core.wasm` is about 22 MB uncompressed (about 5 MB compressed).
 

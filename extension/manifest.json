@@ -3,6 +3,7 @@
   "name": "Go to Kindle",
   "version": "0.1.0",
   "description": "Send the page you're reading to your Kindle as a clean, readable article.",
+  "background": { "service_worker": "background.js", "type": "module" },
   "action": {
     "default_title": "Send to Kindle",
     "default_popup": "popup.html",

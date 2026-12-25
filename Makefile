@@ -19,6 +19,7 @@ test:
 extension-wasm:
 	GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o extension/wasm/core.wasm ./cmd/wasm
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" extension/wasm/wasm_exec.js
+	cp retrieval/snapshot.js extension/wasm/snapshot.js
 
 # Smoke-test the WebAssembly core under Node
 extension-test: extension-wasm
@@ -32,4 +33,4 @@ extension-zip: extension-wasm
 
 clean:
 	# Remove the binary from the bin directory
-	rm -f bin/$(BINARY_NAME) bin/go-to-kindle-extension.zip extension/wasm/core.wasm extension/wasm/wasm_exec.js
+	rm -f bin/$(BINARY_NAME) bin/go-to-kindle-extension.zip extension/wasm/core.wasm extension/wasm/wasm_exec.js extension/wasm/snapshot.js
