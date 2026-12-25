@@ -67,7 +67,7 @@ The extension ID must stay stable for the redirect URI to keep working. Unpacked
 ## Web Store Checklist
 
 - `gmail.send` is a sensitive scope. Until Google verifies the app, at most 100 test users (added in the consent screen) can sign in.
-- Serve [site/](../site/) as a static root at `https://go-to-kindle.yfzhou.fyi/`. Check that it serves the homepage, `/privacy/`, and `/terms/` without redirecting to the blog before using these URLs in Google Auth Platform. Use `site/logo.png` for branding. Record the OAuth flow for verification.
+- Serve [site/](../site/) as a static root at `https://go-to-kindle.yfzhou.fyi/`. Check that it serves the homepage, `/privacy/`, and `/terms/` without redirecting to the blog before using these URLs in Google Auth Platform. Use `site/logo.png` for branding. Use the [scope justification and recording guide](oauth-verification.md) for verification.
 - The store listing must justify `<all_urls>` (image downloads), `scripting`/`activeTab` (reading the current page), and `identity` (Gmail sign-in).
 
 ## Limits
