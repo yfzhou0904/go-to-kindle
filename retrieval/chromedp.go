@@ -52,7 +52,7 @@ func (c *ChromedpMethod) Retrieve(u *url.URL) *Result {
 		chromedp.Navigate(u.String()),
 		waitDocumentReady(),
 		chromedp.Sleep(1500*time.Millisecond),
-		chromedp.OuterHTML("html", &html, chromedp.ByQuery),
+		chromedp.Evaluate(snapshotHTML, &html),
 	)
 	if err != nil {
 		return &Result{Error: err}
@@ -63,6 +63,29 @@ func (c *ChromedpMethod) Retrieve(u *url.URL) *Result {
 		URL:     u,
 	}
 }
+
+// Read computed styles on the live page and prune only the clone. Removing
+// live siblings could change CSS selectors before we inspect the next node.
+// Keep the head for readability metadata and non-rendering image resources.
+const snapshotHTML = `(() => {
+	const root = document.documentElement.cloneNode(true);
+	const pending = [[document.body, root.querySelector("body, frameset")]];
+	while (pending.length) {
+		const [live, copy] = pending.pop();
+		if (!live || !copy) continue;
+		// Readability extracts article metadata from non-rendering JSON-LD scripts.
+		if (live.matches('script[type="application/ld+json"]')) continue;
+		if (getComputedStyle(live).display === "none") {
+			copy.remove();
+			continue;
+		}
+		if (live.matches("svg, picture")) continue;
+		for (let i = 0; i < live.children.length; i++) {
+			pending.push([live.children[i], copy.children[i]]);
+		}
+	}
+	return root.outerHTML;
+})()`
 
 func waitDocumentReady() chromedp.Action {
 	return chromedp.ActionFunc(func(ctx context.Context) error {

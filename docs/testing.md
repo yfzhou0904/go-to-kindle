@@ -37,3 +37,5 @@ Ordinary tests must not require a live website, SMTP server, clipboard, Chrome i
 
 When behavior changes, test the public outcome and the invariant that prevents regression rather than duplicating internal implementation steps.
 
+
+The optional browser integration test runs against a local HTTP fixture. Set `TEST_CHROME_PATH` to a Chrome or Chromium executable and run `go test ./retrieval -run TestBrowserSnapshot -count=1`. The test skips when the variable is unset.

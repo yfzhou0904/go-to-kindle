@@ -10,7 +10,7 @@ The `retrieval` package fetches web URLs and returns a response body plus the ef
 
 ## Browser Option
 
-Headless-browser retrieval is opt-in from the TUI. It is intended for pages whose useful content requires JavaScript or cannot be retrieved correctly with plain HTTP. The Chrome binary path comes from configuration.
+Headless-browser retrieval is opt-in from the TUI. It is intended for pages whose useful content requires JavaScript or cannot be retrieved correctly with plain HTTP. Before extraction, browser mode drops body subtrees with computed CSS `display: none`, such as inactive translations. It preserves the document head, JSON-LD metadata outside hidden subtrees, and the internals of visible SVG and picture elements. Direct HTTP does not evaluate CSS. The Chrome binary path comes from configuration.
 
 ## Network Behavior
 
