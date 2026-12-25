@@ -21,14 +21,18 @@
     <button id="retry">Try again</button>
   </section>
   <section id="review" hidden>
-    <label for="title">Article title</label>
-    <input id="title" type="text" spellcheck="false">
-    <p class="subtle" id="metadata"></p>
-    <label class="check"><input id="include-images" type="checkbox"> Include images</label>
-    <label class="check"><input id="include-dates" type="checkbox" checked> Include dates</label>
-    <p class="subtle" id="date-preview"></p>
+    <div id="editor">
+      <label for="title">Article title</label>
+      <input id="title" type="text" spellcheck="false">
+      <p class="subtle" id="metadata"></p>
+      <label class="check"><input id="include-images" type="checkbox"> Include images</label>
+      <label class="check"><input id="include-dates" type="checkbox" checked> Include dates</label>
+      <p class="subtle" id="date-preview"></p>
+    </div>
+    <iframe hidden id="article-preview" title="Article preview" sandbox></iframe>
     <footer>
       <p id="send-target"></p>
+      <button id="preview" class="link">Preview article</button>
       <button id="send">Send to Kindle</button>
       <button id="setup" hidden>Finish setup</button>
     </footer>

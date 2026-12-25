@@ -5,6 +5,7 @@
 //
 //	process(html, url, {excludeImages}) -> Promise<Article>
 //	dateContext(id, sentMillis)         -> string
+//	render(id, title, includeDates, sentMillis) -> {html}
 //	render(id, title, includeDates, sentMillis, from, to) -> {filename, html, message}
 //	release(id)
 //
@@ -124,6 +125,10 @@ func render(this js.Value, args []js.Value) any {
 	var html bytes.Buffer
 	if err := repositories.RenderArticle(&html, &final, dates); err != nil {
 		return jsError(err.Error())
+	}
+	if len(args) == 4 {
+		// Preview needs neither an account nor a MIME copy of the attachment.
+		return map[string]any{"html": html.String()}
 	}
 	subject := strings.TrimSuffix(filename, ".html")
 	message, err := mail.BuildMessage(args[4].String(), args[5].String(), subject, filename, html.Bytes())

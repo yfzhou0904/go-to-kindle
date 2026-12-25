@@ -57,6 +57,19 @@ test("review preserves edits and delivery survives popup closure", {
   await popup.uncheck("#include-images");
   await popup.waitForSelector("#review");
   assert.equal(await popup.inputValue("#title"), "Edited title");
+  await popup.click("#preview");
+  const preview = popup.frameLocator("#article-preview");
+  await preview.locator(".article-dates").waitFor();
+  assert.equal(await preview.locator("title").textContent(), "Edited title");
+  assert.match(await preview.locator("body").innerText(), /beautiful morning/);
+  assert.doesNotMatch(await preview.locator("body").innerText(), /Hidden translation/);
+  assert.equal(await worker.evaluate(() => !!self.upload), false);
+  await popup.click("#preview");
+  assert.equal(await popup.inputValue("#title"), "Edited title");
+  await popup.uncheck("#include-dates");
+  await popup.click("#preview");
+  await preview.getByText(/beautiful morning/).first().waitFor();
+  assert.equal(await preview.locator(".article-dates").count(), 0);
   await popup.click("#send");
   await worker.evaluate(async () => {
     while (!self.upload) await new Promise(resolve => setTimeout(resolve, 20));

@@ -35,6 +35,8 @@ input[type=checkbox] { accent-color: var(--accent); width: 17px; height: 17px; m
 #date-preview { margin: 0 0 0 26px; }
 #send-target { margin-top: 0; }
 footer button { width: 100%; font-size: 15px; padding: 12px; }
+#article-preview { width: 100%; height: 355px; background: white; border: 1px solid var(--line); border-radius: 8px; }
+#preview { margin-bottom: 8px; padding: 4px; }
 ol { padding: 0; list-style: none; counter-reset: step; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 ol li { position: relative; padding: 18px 20px 18px 58px; counter-increment: step; }
 ol li + li { border-top: 1px solid var(--line); }

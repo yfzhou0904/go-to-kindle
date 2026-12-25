@@ -4,7 +4,7 @@
 
 ## First use
 
-Open [Settings](assets/extension-settings.png), connect Gmail, and enter your Kindle email address. Add the connected Gmail address to Amazon’s Approved Personal Document E-mail List. Open an article of at least 100 words and click the extension. [Review the article](assets/extension-popup.png), then choose **Send to Kindle**. Reading time is estimated at 225 words per minute.
+Open [Settings](assets/extension-settings.png), connect Gmail, and enter your Kindle email address. Add the connected Gmail address to Amazon’s Approved Personal Document E-mail List. Open an article of at least 100 words and click the extension. [Review the article](assets/extension-popup.png). Choose **Preview article** to read the HTML attachment locally before sending. Use **Back to editing** to change the title, dates, or images, or choose **Send to Kindle** directly. Kindle may reformat the article during conversion. Reading time is estimated at 225 words per minute.
 
 ## Flow
 
@@ -29,6 +29,7 @@ The extension reads the live DOM without refetching the URL. It shares `retrieva
 
 - `process(html, url, {excludeImages})` returns a Promise with the title, word count, language, image count, and an `id`.
 - `dateContext(id, sentMillis)` previews the date line.
+- `render(id, title, includeDates, sentMillis)` returns only the HTML for the sandboxed preview.
 - `render(id, title, includeDates, sentMillis, from, to)` returns the archive HTML and a complete RFC 5322 message built by `mail.BuildMessage`.
 - `release(id)` frees the processed article.
 

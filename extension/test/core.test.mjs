@@ -30,6 +30,7 @@ test("processes captured HTML and renders a Kindle message", async () => {
   assert.match(core.dateContext(article.id, sent), /Sent 2026\/1\/2/);
 
   const out = core.render(article.id, "Edited: title?", true, sent, "me@gmail.com", "me@kindle.com");
+  assert.deepEqual(core.render(article.id, "Edited: title?", true, sent), { html: out.html });
   assert.equal(out.filename, "Edited_ title_.html");
   assert.match(out.html, /<title>Edited: title\?<\/title>/);
   assert.match(out.html, /class="article-dates"/);

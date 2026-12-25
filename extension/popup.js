@@ -77,6 +77,25 @@ function updateDatePreview(core) {
   $("date-preview").textContent = $("include-dates").checked ? core.dateContext(article.id, Date.now()) : "";
 }
 
+async function togglePreview() {
+  const frame = $("article-preview");
+  const opening = frame.hidden;
+  if (opening) {
+    const core = await loadCore();
+    const out = core.render(article.id, $("title").value, $("include-dates").checked, Date.now());
+    if (out instanceof Error) throw out;
+    // Keep untrusted article markup isolated and allow only embedded images.
+    frame.srcdoc = out.html.replace("<head>", `<head>
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'">
+      <style>a { pointer-events: none } body { overflow-wrap: anywhere }</style>`);
+  } else {
+    frame.removeAttribute("srcdoc");
+  }
+  frame.hidden = !opening;
+  $("editor").hidden = opening;
+  $("preview").textContent = opening ? "Back to editing" : "Preview article";
+}
+
 async function send() {
   const core = await loadCore();
   show("sending");
@@ -103,6 +122,7 @@ function openSettings() {
   window.close();
 }
 
+$("preview").addEventListener("click", guard(togglePreview));
 $("send").addEventListener("click", guard(send));
 $("title").addEventListener("input", () => { titleEdited = true; });
 $("title").addEventListener("keydown", (e) => {
