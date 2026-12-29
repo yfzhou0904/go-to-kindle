@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Go to Kindle",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Send the page you're reading to your Kindle as a clean, readable article.",
   "background": { "service_worker": "background.js", "type": "module" },
   "action": {
@@ -21,8 +21,7 @@
     "128": "icons/icon128.png"
   },
   "options_page": "options.html",
-  "permissions": ["activeTab", "scripting", "storage", "identity", "unlimitedStorage"],
-  "host_permissions": ["<all_urls>"],
+  "permissions": ["activeTab", "scripting", "storage", "identity", "pageCapture"],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   }

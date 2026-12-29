@@ -22,7 +22,10 @@ async function deliver({ from, message, archive }) {
     try {
       await saveToHistory(archive.filename, archive.html, new Date(archive.sentAt));
     } catch (err) {
-      await status("!", `Sent, but history could not be saved: ${err.message}`);
+      const reason = err.name === "QuotaExceededError"
+        ? "Browser storage is full. Delete old sent articles in Settings to free space."
+        : err.message;
+      await status("!", `Sent, but history could not be saved: ${reason}`);
       return { ok: true };
     }
   }

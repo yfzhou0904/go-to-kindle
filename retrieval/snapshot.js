@@ -2,7 +2,20 @@
 // live siblings could change CSS selectors before we inspect the next node.
 // Keep the head for readability metadata and non-rendering image resources.
 (() => {
-  const root = document.documentElement.cloneNode(true);
+  // An inert document prevents cloned images from starting new requests.
+  const root = document.implementation.createHTMLDocument().importNode(document.documentElement, true);
+  // In the extension, Chrome archives the selected responsive image only.
+  // Pin that URL on the detached clone, including images inside <picture>.
+  if (globalThis.chrome?.runtime?.id) {
+    const copies = root.querySelectorAll("img");
+    document.querySelectorAll("img").forEach((img, i) => {
+      copies[i].removeAttribute("data-processed");
+      if (img.currentSrc) {
+        copies[i].setAttribute("src", img.currentSrc);
+        copies[i].removeAttribute("srcset");
+      }
+    });
+  }
   const pending = [[document.body, root.querySelector("body, frameset")]];
   while (pending.length) {
     const [live, copy] = pending.pop();

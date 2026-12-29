@@ -1,3 +1,6 @@
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -5,10 +8,20 @@ import { fileURLToPath } from "node:url";
 
 test("review preserves edits and delivery survives popup closure", {
   skip: !process.env.TEST_EXTENSION_CHROME,
-  timeout: 30000,
+  timeout: 60000,
 }, async (t) => {
   const { chromium } = createRequire(import.meta.url)("playwright-core");
-  const path = fileURLToPath(new URL("../", import.meta.url));
+  // Opening popup.html directly does not grant the toolbar's activeTab gesture.
+  // Grant only the fixture origin in a disposable copy, never the image host.
+  const path = await mkdtemp(join(tmpdir(), "kindle-test-"));
+  t.after(() => rm(path, { recursive: true, force: true }));
+  await cp(fileURLToPath(new URL("../", import.meta.url)), path, { recursive: true });
+  const file = join(path, "manifest.json");
+  const manifest = JSON.parse(await readFile(file, "utf8"));
+  assert.equal(manifest.host_permissions, undefined);
+  assert.ok(!manifest.permissions.includes("unlimitedStorage"));
+  manifest.host_permissions = ["http://localhost/*"];
+  await writeFile(file, JSON.stringify(manifest));
   const context = await chromium.launchPersistentContext("", {
     executablePath: process.env.TEST_EXTENSION_CHROME,
     args: [`--disable-extensions-except=${path}`, `--load-extension=${path}`],
@@ -42,17 +55,37 @@ test("review preserves edits and delivery survives popup closure", {
 
   // Keep the article active while loading the actual popup document in a background tab.
   const article = await context.newPage();
+  let requests = 0;
+  await context.route("https://images.test/**", route => {
+    requests++;
+    return route.fulfill({ path: join(path, "icons/icon128.png"), contentType: "image/png" });
+  });
   const paragraph = "A beautiful morning in the park, with birds flying overhead. ".repeat(22);
   await article.route("http://localhost/**", route => route.fulfill({
     contentType: "text/html",
     body: `<title>Example article for testing</title><style>.inactive{display:none}</style>
-      <article><p>${paragraph}</p><p class="inactive">Hidden translation ${paragraph}</p></article>`,
+      <article><p>${paragraph}</p>
+      <picture><source srcset="https://images.test/chosen.png 1x, https://images.test/large.png 2x">
+      <img src="https://images.test/fallback.png" alt="Example"></picture><p class="inactive">Hidden translation ${paragraph}</p></article>`,
   }));
   await article.goto("http://localhost/article");
   await popup.goto(new URL("popup.html", worker.url()).href);
   await popup.waitForSelector("#review");
   assert.match(await popup.innerText("#metadata"), /220 words/);
   assert.equal(await article.locator(".inactive").count(), 1);
+  await popup.click("#preview");
+  const image = popup.frameLocator("#article-preview").locator("img");
+  await image.waitFor({ timeout: 5000 });
+  assert.match(await image.getAttribute("src"), /^data:image/);
+  assert.equal(requests, 1);
+  await popup.evaluate(() => {
+    window.captureCount = 0;
+    chrome.pageCapture.saveAsMHTML = async () => {
+      window.captureCount++;
+      throw new Error("Capture unavailable");
+    };
+  });
+  await popup.click("#preview");
   await popup.fill("#title", "Edited title");
   await popup.uncheck("#include-images");
   await popup.waitForSelector("#review");
@@ -60,12 +93,18 @@ test("review preserves edits and delivery survives popup closure", {
   await popup.click("#preview");
   const preview = popup.frameLocator("#article-preview");
   await preview.locator(".article-dates").waitFor();
+  assert.equal(await preview.locator("img").count(), 0);
   assert.equal(await preview.locator("title").textContent(), "Edited title");
   assert.match(await preview.locator("body").innerText(), /beautiful morning/);
   assert.doesNotMatch(await preview.locator("body").innerText(), /Hidden translation/);
   assert.equal(await worker.evaluate(() => !!self.upload), false);
   await popup.click("#preview");
   assert.equal(await popup.inputValue("#title"), "Edited title");
+  assert.equal(await popup.evaluate(() => window.captureCount), 0);
+  await popup.check("#include-images");
+  await popup.waitForSelector("#capture-note");
+  assert.equal(await popup.evaluate(() => window.captureCount), 1);
+  assert.equal(requests, 1);
   await popup.uncheck("#include-dates");
   await popup.click("#preview");
   await preview.getByText(/beautiful morning/).first().waitFor();
@@ -90,5 +129,27 @@ test("review preserves edits and delivery survives popup closure", {
   });
   assert.equal(result.badge, "✓");
   assert.match(result.html, /Edited title/);
-  assert.doesNotMatch(result.html, /Hidden translation/);
+  assert.doesNotMatch(result.html, /Hidden translation|images\.test/);
+
+  // An exhausted history quota must never turn an accepted send into a retry.
+  await worker.evaluate(() => {
+    self.sends = 0;
+    self.fetch = async () => {
+      self.sends++;
+      return new Response("{}");
+    };
+    navigator.storage.getDirectory = async () => {
+      throw new DOMException("Quota exceeded", "QuotaExceededError");
+    };
+  });
+  const again = await context.newPage();
+  await again.goto(new URL("popup.html", worker.url()).href);
+  await again.waitForSelector("#empty");
+  const response = await again.evaluate(() => chrome.runtime.sendMessage({
+    type: "send", from: "reader@gmail.com", message: "test",
+    archive: { filename: "test.html", html: "test", sentAt: Date.now() },
+  }));
+  assert.equal(response.ok, true);
+  assert.equal(await worker.evaluate(() => self.sends), 1);
+  assert.match(await worker.evaluate(() => chrome.action.getTitle({})), /Sent, but.*storage is full/);
 });

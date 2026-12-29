@@ -35,11 +35,22 @@ async function capturePage() {
       target: { tabId: tab.id },
       files: ["wasm/snapshot.js"],
     });
-    return result;
+    return { ...result, tabId: tab.id };
   } catch (err) {
     // Chrome also restricts some HTTPS pages, including the Web Store.
     if (/cannot access|extensions gallery|chrome web store/i.test(err.message)) return null;
     throw err;
+  }
+}
+
+async function captureImages(tabId) {
+  try {
+    const blob = await chrome.pageCapture.saveAsMHTML({ tabId });
+    // Bound the extra copies made when transferring a whole page to WASM.
+    if (!blob || blob.size > 64 * 1024 * 1024) return null;
+    return new Uint8Array(await blob.arrayBuffer());
+  } catch {
+    return null;
   }
 }
 
@@ -50,7 +61,10 @@ async function processPage() {
   const core = await loadCore();
   if (article) core.release(article.id);
   article = null;
-  article = await core.process(page.html, page.url, { excludeImages: settings.excludeImages });
+  const { excludeImages } = settings;
+  const mhtml = excludeImages ? null : await captureImages(page.tabId);
+  article = await core.process(page.html, page.url, { excludeImages, mhtml });
+  $("capture-note").hidden = excludeImages || (!!mhtml && !article.captureFailed);
   await showReview(core);
 }
 

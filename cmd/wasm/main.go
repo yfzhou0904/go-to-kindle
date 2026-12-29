@@ -3,7 +3,7 @@
 // Command wasm exposes the go-to-kindle processing core to the browser
 // extension. It registers a global `goToKindle` object with:
 //
-//	process(html, url, {excludeImages}) -> Promise<Article>
+//	process(html, url, {excludeImages, mhtml}) -> Promise<Article>
 //	dateContext(id, sentMillis)         -> string
 //	render(id, title, includeDates, sentMillis) -> {html}
 //	render(id, title, includeDates, sentMillis, from, to) -> {filename, html, message}
@@ -51,12 +51,16 @@ func main() {
 }
 
 // process runs the same readability and image pipeline the CLI uses on HTML
-// captured from the user's tab. It returns a Promise because image downloads
-// block on fetch, which must not happen on the JS event-loop goroutine.
+// captured from the user's tab. Missing images never trigger network requests.
 func process(this js.Value, args []js.Value) any {
 	html := args[0].String()
 	pageURL := args[1].String()
 	excludeImages := len(args) > 2 && args[2].Truthy() && args[2].Get("excludeImages").Truthy()
+
+	var archive js.Value
+	if !excludeImages && len(args) > 2 && args[2].Truthy() {
+		archive = args[2].Get("mhtml")
+	}
 
 	return newPromise(func() (any, error) {
 		base, err := url.Parse(pageURL)
@@ -67,9 +71,13 @@ func process(this js.Value, args []js.Value) any {
 			Body:    io.NopCloser(strings.NewReader(html)),
 			Request: &http.Request{URL: base},
 		}
-		// http.DefaultClient uses the browser's fetch under js/wasm. The CLI's
-		// proxy-aware transport would try raw sockets instead.
-		resolver := postprocessing.NewNetworkImageResolver(http.DefaultClient)
+		var resolver postprocessing.CapturedImages
+		if archive.Truthy() {
+			data := make([]byte, archive.Get("byteLength").Int())
+			js.CopyBytesToGo(data, archive)
+			// A malformed archive must not block sending the article text.
+			resolver, _ = postprocessing.ParseCapturedImages(data)
+		}
 		article, filename, imageCount, err := postprocessing.ProcessArticleWithContext(context.Background(), resp, excludeImages, resolver)
 		if err != nil {
 			return nil, fmt.Errorf("failed to process article: %v", err)
@@ -86,13 +94,14 @@ func process(this js.Value, args []js.Value) any {
 		mu.Unlock()
 
 		return map[string]any{
-			"id":         id,
-			"title":      article.Title,
-			"byline":     article.Byline,
-			"filename":   filename,
-			"language":   language,
-			"wordCount":  wordCount,
-			"imageCount": imageCount,
+			"id":            id,
+			"title":         article.Title,
+			"byline":        article.Byline,
+			"filename":      filename,
+			"language":      language,
+			"wordCount":     wordCount,
+			"imageCount":    imageCount,
+			"captureFailed": archive.Truthy() && resolver == nil,
 		}, nil
 	})
 }

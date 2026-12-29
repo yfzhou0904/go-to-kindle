@@ -27,13 +27,13 @@ The extension reads the live DOM without refetching the URL. It shares `retrieva
 
 `cmd/wasm/main.go` (built only for `js/wasm`) registers a global `goToKindle` object:
 
-- `process(html, url, {excludeImages})` returns a Promise with the title, word count, language, image count, and an `id`.
+- `process(html, url, {excludeImages, mhtml})` returns a Promise with the title, word count, language, image count, and an `id`.
 - `dateContext(id, sentMillis)` previews the date line.
 - `render(id, title, includeDates, sentMillis)` returns only the HTML for the sandboxed preview.
 - `render(id, title, includeDates, sentMillis, from, to)` returns the archive HTML and a complete RFC 5322 message built by `mail.BuildMessage`.
 - `release(id)` frees the processed article.
 
-Images are downloaded with `http.DefaultClient`, which uses the browser's `fetch` under WebAssembly. The `<all_urls>` host permission lets those requests bypass CORS. The CLI's proxy-aware transport is not used in the browser.
+With images enabled, the popup asks `chrome.pageCapture.saveAsMHTML` for the selected tab’s resources. The Go core indexes base64 image parts by Content-Location and resolves the browser’s selected responsive images locally. Only the live DOM snapshot supplies article text. The archive is temporary and never sent or saved in history. Missing images are skipped without network fallback.
 
 ## Modules
 
@@ -69,13 +69,14 @@ The extension ID must stay stable for the redirect URI to keep working. Unpacked
 
 - `gmail.send` is a sensitive scope. Until Google verifies the app, at most 100 test users (added in the consent screen) can sign in.
 - Serve [site/](../site/) as a static root at `https://go-to-kindle.yfzhou.fyi/`. Check that it serves the homepage, `/privacy/`, and `/terms/` without redirecting to the blog before using these URLs in Google Auth Platform. Use `site/logo.png` for branding. Use the [scope justification and recording guide](oauth-verification.md) for verification.
-- The store listing must justify `<all_urls>` (image downloads), `scripting`/`activeTab` (reading the current page), and `identity` (Gmail sign-in).
+- The store listing must justify `pageCapture` (already loaded images), `scripting`/`activeTab` (reading the current page), and `identity` (Gmail sign-in).
 
 ## Limits
 
 - Chrome blocks script access to `chrome://` pages, the Web Store, and other extensions' pages.
 - Keep the browser running during delivery. Chrome can stop a worker during a slow upload. If the result is unclear, check Gmail Sent before retrying.
-- Image requests go without the page's cookies, so images that require a login may be skipped.
+- Lazy images may be missing until you scroll them into view and reopen the popup. If capture fails or the archive exceeds 64 MiB, the popup warns you and continues without archived images.
+- History uses the browser’s normal storage quota. A history error after Gmail accepts the message shows a badge warning. Free space in Settings without resending the article.
 - `core.wasm` is about 22 MB uncompressed (about 5 MB compressed).
 
 Related: [Processing](processing.md), [Delivery](delivery.md), [Architecture](architecture.md).
