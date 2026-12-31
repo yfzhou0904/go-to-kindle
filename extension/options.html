@@ -9,7 +9,10 @@
 </head>
 <body class="options">
   <header><img src="icons/icon48.png" alt="">Go to Kindle <span id="saved" role="status" hidden>Saved</span></header>
-  <h1>Set up delivery</h1>
+  <div class="setup-status" role="status">
+    <h1 id="setup-heading">Checking setup…</h1>
+    <p id="setup-next"></p>
+  </div>
   <ol>
     <li>
       <h2>Connect Gmail</h2>
@@ -20,8 +23,9 @@
     </li>
     <li>
       <label for="kindle-email">Your Kindle email address</label>
-      <input id="kindle-email" type="email" placeholder="reader@kindle.com" aria-describedby="kindle-error">
-      <p id="kindle-error" class="error" role="alert" hidden>Enter an address ending in @kindle.com. This change hasn’t been saved.</p>
+      <input id="kindle-email" type="email" placeholder="reader@kindle.com" aria-describedby="kindle-status kindle-error">
+      <p id="kindle-status" class="subtle" role="status"></p>
+      <p id="kindle-error" class="error" role="alert"></p>
       <p>Find it under <strong>Personal Document Settings</strong> in
         <a href="https://www.amazon.com/hz/mycd/preferences/myx#/home/settings/payment" target="_blank">Amazon preferences</a>.</p>
     </li>

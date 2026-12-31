@@ -4,8 +4,7 @@ import { listHistory, deleteFromHistory } from "./history.js";
 
 const $ = (id) => document.getElementById(id);
 
-async function renderAccount() {
-  const email = await accountEmail();
+function renderAccount(email) {
   $("account-status").textContent = email ? `Signed in as ${email}` : "";
   $("sender").textContent = email || "your Gmail address";
   $("sign-in").hidden = !!email;
@@ -46,18 +45,56 @@ async function renderHistory() {
 
 async function init() {
   const settings = await getSettings();
+  let savedKindleAddress = settings.kindleEmail;
+  let connectedEmail;
+
+  function renderSetup() {
+    if (connectedEmail === undefined) return;
+    const hasAddress = isKindleAddress(savedKindleAddress);
+    const ready = connectedEmail && hasAddress;
+    $("setup-heading").textContent = ready ? "Extension setup complete" : "Setup required";
+    $("setup-next").textContent = ready
+      ? "Make sure your Gmail address is approved on Amazon."
+      : `${connectedEmail ? "" : "Connect Gmail."} ${hasAddress ? "" : "Add your Kindle address."}`.trim();
+  }
+
+  async function refreshAccount() {
+    connectedEmail = await accountEmail();
+    renderAccount(connectedEmail);
+    renderSetup();
+  }
+
   $("kindle-email").value = settings.kindleEmail;
   $("include-images").checked = !settings.excludeImages;
   $("keep-history").checked = settings.keepHistory;
   $("redirect-uri").textContent = redirectURL();
 
-  $("kindle-email").addEventListener("change", async (e) => {
-    const value = e.target.value.trim();
-    const valid = isKindleAddress(value);
-    $("kindle-error").hidden = valid || value === "";
-    if (valid || value === "") {
+  const kindleEmail = $("kindle-email");
+  const kindleStatus = $("kindle-status");
+  const kindleError = $("kindle-error");
+  kindleEmail.addEventListener("input", () => {
+    kindleStatus.textContent = "";
+    kindleError.textContent = "";
+  });
+  kindleEmail.addEventListener("change", async () => {
+    const value = kindleEmail.value.trim();
+    if (value && !isKindleAddress(value)) {
+      kindleStatus.textContent = "";
+      kindleError.textContent = "Enter a Kindle email address ending in @kindle.com or @free.kindle.com.";
+      return;
+    }
+    try {
       await saveSettings({ kindleEmail: value });
-      flashSaved();
+      savedKindleAddress = value;
+      renderSetup();
+      if (kindleEmail.value.trim() === value) {
+        kindleStatus.textContent = "Saved";
+      }
+    } catch {
+      if (kindleEmail.value.trim() === value) {
+        kindleStatus.textContent = "";
+        kindleError.textContent = "Couldn’t save the Kindle address. Edit the field to try again.";
+      }
     }
   });
   $("include-images").addEventListener("change", async (e) => {
@@ -75,14 +112,14 @@ async function init() {
       $("account-status").textContent = err.message;
       return;
     }
-    await renderAccount();
+    await refreshAccount();
   });
   $("sign-out").addEventListener("click", async () => {
     await signOut();
-    await renderAccount();
+    await refreshAccount();
   });
 
-  await Promise.all([renderAccount(), renderHistory()]);
+  await Promise.all([refreshAccount(), renderHistory()]);
 }
 
 init();

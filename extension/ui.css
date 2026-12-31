@@ -11,6 +11,8 @@
 body { background: var(--paper); color: var(--ink); margin: 0; font: 14px/1.5 system-ui, sans-serif; }
 .popup { width: 356px; padding: 18px 22px 22px; }
 .options { max-width: 608px; margin: 32px auto; padding: 0 22px; }
+.setup-status { margin-top: 28px; padding: 14px 16px; border: 1px solid var(--line); border-inline-start: 4px solid var(--accent); border-radius: 9px; background: var(--surface); }
+.setup-status h1 { margin: 0; }
 header { display: flex; align-items: center; gap: 10px; font: bold 21px Georgia, serif; letter-spacing: -.5px; }
 header img { width: 34px; }
 header button, #saved { margin-left: auto; font: 600 13px system-ui; letter-spacing: normal; }

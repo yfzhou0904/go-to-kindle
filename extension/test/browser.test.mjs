@@ -38,6 +38,7 @@ test("review preserves edits and delivery survives popup closure", {
   for (const email of ["first@kindle.com", "", "reader@kindle.com"]) {
     await options.fill("#kindle-email", email);
     await options.press("#kindle-email", "Tab");
+    await options.locator("#kindle-status").getByText("Saved", { exact: true }).waitFor();
     await options.waitForFunction(async expected =>
       (await chrome.storage.sync.get("kindleEmail")).kindleEmail === expected, email);
   }
