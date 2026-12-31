@@ -1,11 +1,11 @@
-import { getSettings, saveSettings, isKindleAddress } from "./settings.js";
+import { getSettings, saveSettings, isKindleAddress, setupPrompt } from "./settings.js";
 import { accountEmail, signIn, signOut, redirectURL } from "./gmail.js";
 import { listHistory, deleteFromHistory } from "./history.js";
 
 const $ = (id) => document.getElementById(id);
 
 function renderAccount(email) {
-  $("account-status").textContent = email ? `Signed in as ${email}` : "";
+  $("account-status").textContent = email || "";
   $("sender").textContent = email || "your Gmail address";
   $("sign-in").hidden = !!email;
   $("sign-out").hidden = !email;
@@ -50,12 +50,10 @@ async function init() {
 
   function renderSetup() {
     if (connectedEmail === undefined) return;
-    const hasAddress = isKindleAddress(savedKindleAddress);
-    const ready = connectedEmail && hasAddress;
-    $("setup-heading").textContent = ready ? "Extension setup complete" : "Setup required";
-    $("setup-next").textContent = ready
-      ? "Make sure your Gmail address is approved on Amazon."
-      : `${connectedEmail ? "" : "Connect Gmail."} ${hasAddress ? "" : "Add your Kindle address."}`.trim();
+    const prompt = setupPrompt(connectedEmail, savedKindleAddress);
+    $("setup-status").dataset.state = prompt ? "required" : "complete";
+    $("setup-heading").textContent = prompt ? "Setup required" : "Extension setup complete";
+    $("setup-next").textContent = prompt || "Make sure your Gmail address is approved on Amazon.";
   }
 
   async function refreshAccount() {

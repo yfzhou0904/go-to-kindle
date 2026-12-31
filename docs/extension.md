@@ -4,7 +4,7 @@
 
 ## First use
 
-Open [Settings](assets/extension-settings.png), connect Gmail, and enter your Kindle email address. The field shows **Saved** after you leave it. Settings shows **Setup required** until Gmail is connected and a valid Kindle address is saved. Add the connected Gmail address to Amazon’s Approved Personal Document E-mail List. Open an article of at least 100 words and click the extension. [Review the article](assets/extension-popup.png). Choose **Preview article** to read the HTML attachment locally before sending. Use **Back to editing** to change the title, dates, or images, or choose **Send to Kindle** directly. Kindle may reformat the article during conversion. Reading time is estimated at 225 words per minute.
+Open [Settings](assets/extension-settings.png), connect Gmail, and enter your Kindle email address. The field shows **Saved** after you leave it. The yellow **Setup required** banner lists missing steps. It turns green once Gmail is connected and a valid Kindle address is saved. Add the connected Gmail address to Amazon’s Approved Personal Document E-mail List. Open an article of at least 100 words and click the extension. [Review the article](assets/extension-popup.png). Choose **Preview article** to read the HTML attachment locally before sending. Use **Back to editing** to change the title, dates, or images, or choose **Send to Kindle** directly. Kindle may reformat the article during conversion. Reading time is estimated at 225 words per minute.
 
 ## Flow
 

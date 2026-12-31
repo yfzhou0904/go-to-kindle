@@ -1,5 +1,5 @@
 import { loadCore } from "./core.js";
-import { getSettings, saveSettings, isKindleAddress } from "./settings.js";
+import { getSettings, saveSettings, setupPrompt } from "./settings.js";
 import { accountEmail } from "./gmail.js";
 
 const $ = (id) => document.getElementById(id);
@@ -77,12 +77,12 @@ async function showReview(core) {
 
   from = await accountEmail();
   const kindle = settings.kindleEmail;
-  const ready = from && isKindleAddress(kindle);
-  $("send-target").textContent = ready
-    ? `To ${kindle}`
-    : "Connect Gmail and enter your Kindle email address to send this article.";
-  $("send").hidden = $("send").disabled = !ready;
-  $("setup").hidden = !!ready;
+  const prompt = setupPrompt(from, kindle);
+  $("send-target").classList.toggle("notice", !!prompt);
+  $("send-target").dataset.state = prompt ? "required" : "";
+  $("send-target").textContent = prompt || `To ${kindle}`;
+  $("send").hidden = $("send").disabled = !!prompt;
+  $("setup").hidden = !prompt;
   show("review");
 
 }
@@ -107,6 +107,7 @@ async function togglePreview() {
   }
   frame.hidden = !opening;
   $("editor").hidden = opening;
+  document.querySelector('label[for="title"]').hidden = opening;
   $("preview").textContent = opening ? "Back to editing" : "Preview article";
 }
 

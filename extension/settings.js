@@ -12,3 +12,8 @@ export function saveSettings(values) {
 export function isKindleAddress(email) {
   return /^[^@\s]+@(free\.)?kindle\.com$/i.test(email.trim());
 }
+
+export function setupPrompt(gmail, kindle) {
+  if (isKindleAddress(kindle)) return gmail ? "" : "Connect Gmail.";
+  return gmail ? "Add your Kindle address." : "Connect Gmail and add your Kindle address.";
+}
