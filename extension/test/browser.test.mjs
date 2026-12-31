@@ -48,7 +48,7 @@ test("review preserves edits and delivery survives popup closure", {
       gmailToken: { email: "reader@gmail.com", accessToken: "fake", expiresAt: Date.now() + 60000 },
     });
     self.fetch = async (url, options) => {
-      self.upload = { url, body: new TextDecoder().decode(options.body) };
+      self.upload = { url, contentType: options.headers["Content-Type"], raw: JSON.parse(options.body).raw };
       await new Promise(resolve => { self.finishUpload = resolve; });
       return new Response("{}");
     };
@@ -119,8 +119,10 @@ test("review preserves edits and delivery survives popup closure", {
     self.finishUpload();
     return self.upload;
   });
-  assert.match(upload.url, /gmail.googleapis.com\/upload/);
-  assert.match(upload.body, /Subject: Edited title/);
+  assert.equal(upload.url, "https://gmail.googleapis.com/gmail/v1/users/me/messages/send");
+  assert.equal(upload.contentType, "application/json");
+  assert.match(upload.raw, /^[A-Za-z0-9_-]+$/);
+  assert.match(Buffer.from(upload.raw, "base64url").toString(), /Subject: Edited title/);
   const result = await worker.evaluate(async () => {
     while (await chrome.action.getBadgeText({}) === "…") await new Promise(resolve => setTimeout(resolve, 20));
     const root = await navigator.storage.getDirectory();

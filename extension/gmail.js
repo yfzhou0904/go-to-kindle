@@ -76,17 +76,31 @@ async function validToken() {
   return authorize(true, account?.email);
 }
 
-// Sends a complete RFC 5322 message (built by the Go core). The media upload
-// endpoint accepts messages up to 35 MB, which covers image-heavy articles.
+function encodeMessage(message) {
+  const bytes = new TextEncoder().encode(message);
+  if (bytes.toBase64) {
+    return bytes.toBase64({ alphabet: "base64url", omitPadding: true });
+  }
+
+  // Older Chromium builds lack toBase64. Bound spread arguments and keep
+  // each non-final chunk aligned to complete three-byte Base64 groups.
+  const size = 3 * 8192;
+  const chunks = [];
+  for (let i = 0; i < bytes.length; i += size) {
+    chunks.push(btoa(String.fromCharCode(...bytes.subarray(i, i + size))));
+  }
+  return chunks.join("").replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
 export async function sendRawMessage(message, from) {
   const account = await validToken();
   if (account.email !== from) throw new Error("Google account changed. Reopen the article before sending.");
   const resp = await fetch(
-    "https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media",
+    "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
     {
       method: "POST",
-      headers: { Authorization: `Bearer ${account.accessToken}`, "Content-Type": "message/rfc822" },
-      body: new TextEncoder().encode(message),
+      headers: { Authorization: `Bearer ${account.accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ raw: encodeMessage(message) }),
     },
   );
   if (!resp.ok) {

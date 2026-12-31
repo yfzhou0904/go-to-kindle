@@ -40,7 +40,7 @@ With images enabled, the popup asks `chrome.pageCapture.saveAsMHTML` for the sel
 - `popup.js` captures the page, preserves title edits across image changes, and passes the rendered message to the worker.
 - `background.js` handles Gmail upload and optional history even after the popup closes. The toolbar badge shows `…` while sending, `✓` when Gmail accepts the message, or `!` for a delivery or history error. Hover over the icon for details.
 - `core.js`: loads `wasm/core.wasm` with Go's `wasm_exec.js`.
-- `gmail.js`: OAuth through `chrome.identity.launchWebAuthFlow`, which works in all Chromium browsers. It requests the `gmail.send` and `email` scopes and sends raw messages through the Gmail media-upload endpoint (35 MB limit). Implicit-flow tokens last an hour and are renewed silently with `prompt=none`.
+- `gmail.js`: OAuth through `chrome.identity.launchWebAuthFlow`, which works in all Chromium browsers. It requests the `gmail.send` and `email` scopes and sends the complete MIME message as base64url in the JSON `raw` field of Gmail’s `messages.send` API. This lets the worker read Gmail’s response without additional host permissions. Implicit-flow tokens last an hour and are renewed silently with `prompt=none`.
 - `settings.js`: the Kindle address, the image preference, and the history toggle, all in `chrome.storage.sync`.
 - `history.js`: sent articles stored in the Origin Private File System. The files are private to the extension and deleted on uninstall.
 - `options.html`/`options.js`: account, settings, and history.
