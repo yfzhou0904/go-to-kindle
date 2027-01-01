@@ -12,7 +12,7 @@ The `postprocessing` package converts normalized input into a Kindle-ready `read
 
 ## Images
 
-Image processing in `postprocessing/images.go` handles `img`, `picture`, source sets, lazy-loading attributes, and base64 data URLs. Resolvers obtain bytes from either the network or bundled webarchive resources. Supported images are resized to a maximum dimension and embedded as data URLs unless the user excludes images.
+Image processing in `postprocessing/images.go` handles `img`, `picture`, source sets, lazy-loading attributes, and base64 data URLs. Resolvers obtain bytes from the network, bundled Safari webarchive resources, or Chrome MHTML image parts. Supported images are resized to a maximum dimension and embedded as data URLs unless the user excludes images.
 
 ## Embedded Media
 

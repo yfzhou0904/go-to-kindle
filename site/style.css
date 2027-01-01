@@ -1,0 +1,11 @@
+body { margin: 0; background: #fbfaf5; color: #183a34; font: 17px/1.65 system-ui, sans-serif; }
+main { max-width: 640px; margin: 6vh auto; padding: 0 24px; }
+header { display: flex; gap: 14px; align-items: center; font: bold 26px Georgia, serif; }
+h1 { font: clamp(34px, 6vw, 58px)/1.08 Georgia, serif; letter-spacing: -.035em; }
+h2 { font-size: 20px; margin: 1.6em 0 0; }
+ol { padding: 24px 24px 24px 50px; border-radius: 18px; background: #eaf0e7; }
+li { padding-left: 6px; }
+li + li { margin-top: 12px; }
+li::marker { font-weight: bold; color: #136454; }
+footer { display: flex; gap: 20px; flex-wrap: wrap; border-top: 1px solid #d8dfd7; margin: 32px 0; padding-top: 20px; }
+a { color: #136454; text-underline-offset: 4px; }

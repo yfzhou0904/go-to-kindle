@@ -10,6 +10,7 @@
 - [Architecture](docs/architecture.md) — end-to-end flow, invariants, and module boundaries.
 - [Development](docs/development.md) — project layout and contributor workflow.
 - [Testing](docs/testing.md) — test boundaries and commands.
+- [Browser extension](docs/extension.md) — Chromium extension that sends the current tab through Gmail.
 - [Documentation guide](docs/README.md) — documentation map and writing conventions.
 
 Before changing the project, read the architecture overview and the relevant module document from the documentation guide. Keep tests beside the code they cover, update affected documentation when behavior changes, and treat the code as the source of truth.
@@ -21,6 +22,7 @@ Before changing the project, read the architecture overview and the relevant mod
 - Offers direct HTTP and opt-in headless-browser retrieval.
 - Lets you review the title and date context before SMTP delivery.
 - Keeps the generated Kindle-ready HTML in a local archive.
+- Ships a Chromium browser extension that reuses the same Go core through WebAssembly.
 
 ## Quick Start
 

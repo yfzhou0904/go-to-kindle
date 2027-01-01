@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go to Kindle — Settings</title>
+  <link rel="stylesheet" href="ui.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body class="options">
+  <header><img src="icons/icon128.png" alt="">Go to Kindle</header>
+  <div id="setup-status" class="notice" role="status">
+    <h1 id="setup-heading">Checking setup…</h1>
+    <p id="setup-next"></p>
+  </div>
+  <section>
+    <div class="row">
+      <h2>Gmail account</h2>
+      <button id="sign-out" class="link" hidden>Sign out</button>
+    </div>
+    <p id="account-status" role="status">Checking account…</p>
+    <p>Go to Kindle can send email but can’t read your inbox.</p>
+    <button id="sign-in" hidden>Sign in with Google</button>
+  </section>
+  <section>
+    <div class="row">
+      <label for="kindle-email">Kindle email address</label>
+      <span id="kindle-status" role="status"></span>
+    </div>
+    <input id="kindle-email" type="email" placeholder="reader@kindle.com" aria-describedby="kindle-status kindle-error">
+    <p id="kindle-error" class="error" role="alert"></p>
+    <p>Find it in <a href="https://www.amazon.com/hz/mycd/preferences/myx#/home/settings/payment" target="_blank">Amazon’s Personal Document Settings</a>.</p>
+  </section>
+  <section>
+    <h2>Amazon sender approval</h2>
+    <p>Add <strong id="sender">your Gmail address</strong> to your
+      <a href="https://www.amazon.com/hz/mycd/preferences/myx#/home/settings/payment" target="_blank">approved sender list</a>.</p>
+  </section>
+  <section>
+    <div class="row">
+      <h2>Preferences</h2>
+      <span id="saved" role="status" hidden>Saved</span>
+    </div>
+    <label class="check"><input id="include-images" type="checkbox"> Include images by default</label>
+    <label class="check"><input id="keep-history" type="checkbox"> Save sent articles in this browser</label>
+  </section>
+  <details>
+    <summary>Sent articles</summary>
+    <ul id="history"></ul>
+    <p id="history-empty">No articles saved yet.</p>
+  </details>
+  <details>
+    <summary>Developer info</summary>
+    <p>OAuth redirect URI: <code id="redirect-uri"></code></p>
+  </details>
+</body>
+</html>

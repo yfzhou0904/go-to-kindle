@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="ui.css">
+  <script src="wasm/wasm_exec.js"></script>
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="popup">
+  <header><img src="icons/icon128.png" alt="">Go to Kindle
+    <button id="open-settings" class="link">Settings</button>
+  </header>
+  <section id="loading" aria-live="polite"><p id="loading-text">Reading this page…</p></section>
+  <section id="empty" hidden>
+    <h2>Open an article</h2>
+    <p>Click Go to Kindle on the page you want to send.</p>
+  </section>
+  <section id="error" hidden>
+    <h2 id="error-heading"></h2>
+    <p id="error-text"></p>
+    <button id="retry">Try again</button>
+  </section>
+  <section id="review" hidden>
+    <div class="row">
+      <label for="title">Article title</label>
+      <button id="preview" class="link">Preview article</button>
+    </div>
+    <div id="editor">
+      <input id="title" type="text" spellcheck="false">
+      <p class="subtle" id="metadata"></p>
+      <label class="check"><input id="include-images" type="checkbox"> Include images</label>
+      <p class="subtle" id="capture-note" hidden>Some images may be missing. Preview before sending.</p>
+      <label class="check"><input id="include-dates" type="checkbox" checked> Include dates</label>
+      <p class="subtle" id="date-preview"></p>
+    </div>
+    <iframe hidden id="article-preview" title="Article preview" sandbox></iframe>
+    <footer>
+      <p id="send-target"></p>
+      <button id="send">Send to Kindle</button>
+      <button id="setup" hidden>Finish setup</button>
+    </footer>
+  </section>
+  <section id="sending" hidden><p>Sending through Gmail…</p></section>
+  <section id="done" class="notice" data-state="complete" hidden><h2>Article sent</h2><p>Your article should arrive shortly.</p></section>
+</body>
+</html>
