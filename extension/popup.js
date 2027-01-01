@@ -18,7 +18,7 @@ function fail(err) {
   const short = message.startsWith("article is too short");
   $("error-heading").textContent = short ? "Try a longer article"
     : !$("sending").hidden ? "Check your delivery" : "Couldn’t prepare this article";
-  $("error-text").textContent = short ? "Choose an article with at least 100 words." : message;
+  $("error-text").textContent = short ? "We couldn’t find enough article text on this page." : message;
   $("retry").hidden = short;
   show("error");
 }
