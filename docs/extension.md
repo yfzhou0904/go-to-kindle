@@ -4,7 +4,7 @@
 
 ## First use
 
-Open [Settings](assets/extension-settings.png), connect Gmail, and enter your Kindle email address. The field shows **Saved** after you leave it. The yellow **Setup required** banner lists missing steps. It turns green once Gmail is connected and a valid Kindle address is saved. Add the connected Gmail address to Amazon’s Approved Personal Document E-mail List. Open an article of at least 100 words and click the extension. [Review the article](assets/extension-popup.png). Choose **Preview article** to read the HTML attachment locally before sending. Use **Back to editing** to change the title, dates, or images, or choose **Send to Kindle** directly. Kindle may reformat the article during conversion. Reading time is estimated at 225 words per minute.
+Open [Settings](assets/extension-settings.png), connect Gmail, and enter your Kindle email address. The field shows **Saved** after you leave it. The yellow **Setup required** banner lists missing steps. It turns green once Gmail is connected and a valid Kindle address is saved. Add the connected Gmail address to Amazon’s Approved Personal Document E-mail List. Open an article and click the extension. [Review the article](assets/extension-popup.png). Choose **Preview article** to read the HTML attachment locally before sending. Use **Back to editing** to change the title, dates, or images, or choose **Send to Kindle** directly. Kindle may reformat the article during conversion. Reading time is estimated at 225 words per minute.
 
 ## Flow
 
@@ -80,3 +80,12 @@ The extension ID must stay stable for the redirect URI to keep working. Unpacked
 - `core.wasm` is about 22 MB uncompressed (about 5 MB compressed).
 
 Related: [Processing](processing.md), [Delivery](delivery.md), [Architecture](architecture.md).
+
+## Store screenshots
+
+Run `make store-images` from the repository root with Go 1.26+, Node.js 22+ and npm.
+The first run downloads Playwright and Chromium. Run on macOS for Mac typography.
+The [generator](../scripts/store-images.mjs) opens a temporary extension copy in a fresh
+profile with a sample article and simulated account. It never sends mail.
+Review the two 1280 × 800 PNGs in `bin/store-images/` before uploading them
+alongside the [store description](store-description.txt).

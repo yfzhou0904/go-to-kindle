@@ -34,3 +34,9 @@ extension-zip: extension-wasm
 clean:
 	# Remove the binary from the bin directory
 	rm -f bin/$(BINARY_NAME) bin/go-to-kindle-extension.zip extension/wasm/core.wasm extension/wasm/wasm_exec.js extension/wasm/snapshot.js
+
+.PHONY: store-images
+store-images: extension-wasm
+	npm install --prefix bin/store-tools --no-audit --no-fund playwright-core@1.65.0
+	bin/store-tools/node_modules/.bin/playwright-core install chromium --no-shell
+	node scripts/store-images.mjs

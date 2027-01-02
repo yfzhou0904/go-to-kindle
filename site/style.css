@@ -9,3 +9,7 @@ li + li { margin-top: 12px; }
 li::marker { font-weight: bold; color: #136454; }
 footer { display: flex; gap: 20px; flex-wrap: wrap; border-top: 1px solid #d8dfd7; margin: 32px 0; padding-top: 20px; }
 a { color: #136454; text-underline-offset: 4px; }
+#install a { display: inline-block; padding: 12px 24px; background: #136454; color: white; border-radius: 10px; font-weight: 600; text-decoration: none; }
+#install a:hover { background: #183a34; }
+details { margin-top: 20px; }
+summary { cursor: pointer; font-weight: 600; }
