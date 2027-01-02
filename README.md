@@ -1,6 +1,11 @@
 # go-to-kindle
 
-📚 An interactive CLI that fetches web articles, turns them into readable self-contained HTML, archives them locally, and sends them to a Kindle.
+Send articles to your Kindle from [Chrome](https://chromewebstore.google.com/detail/go-to-kindle/npgdfjhopgpnidaibifiinmpjfkhohnm) or your [terminal](#quick-start).
+
+- **Chrome extension** — Preview the current article and send it through Gmail. [Setup guide](docs/extension.md#first-use)
+- **Terminal app** — Open URLs, local HTML or Markdown files, and Safari webarchives, or read Markdown from your clipboard. Use your own SMTP server and keep a local HTML archive.
+
+[Project website](https://go-to-kindle.yfzhou.fyi/)
 
 ![A short terminal demo of importing an article and reviewing it before sending to Kindle](docs/assets/demo.gif)
 
@@ -14,15 +19,6 @@
 - [Documentation guide](docs/README.md) — documentation map and writing conventions.
 
 Before changing the project, read the architecture overview and the relevant module document from the documentation guide. Keep tests beside the code they cover, update affected documentation when behavior changes, and treat the code as the source of truth.
-
-## Highlights
-
-- Imports web URLs, local HTML or Markdown, Safari webarchives, and clipboard Markdown.
-- Extracts readable content, optionally embeds resized images, and supports English and Chinese word counting.
-- Offers direct HTTP and opt-in headless-browser retrieval.
-- Lets you review the title and date context before SMTP delivery.
-- Keeps the generated Kindle-ready HTML in a local archive.
-- Ships a Chromium browser extension that reuses the same Go core through WebAssembly.
 
 ## Quick Start
 

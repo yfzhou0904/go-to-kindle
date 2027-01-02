@@ -3,3 +3,8 @@ No time to finish an article? Send it to your Kindle and read it later, even off
 You can preview the article, edit the title, and choose whether to include images and dates.
 
 Go to Kindle sends articles through your Gmail account to your Kindle email address. It can’t read your inbox.
+
+The terminal app also reads Markdown from your clipboard, opens local files, and lets you use your own SMTP server.
+
+Get the terminal app: https://go-to-kindle.yfzhou.fyi/#terminal
+Source code: https://github.com/yfzhou0904/go-to-kindle
